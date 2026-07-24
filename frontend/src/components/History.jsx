@@ -9,13 +9,13 @@ export default function History({ history, onLoad, onDelete, onClear, onClose })
     : history;
 
   return (
-    <div className="w-full max-w-4xl" role="region" aria-label="Deck history">
+    <div className="w-full max-w-6xl" role="region" aria-label="Deck history">
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
-          <Clock size={20} aria-hidden="true" />
+      <div className="flex items-center justify-between mb-10">
+        <h2 className="text-3xl font-bold text-foreground flex items-center gap-3">
+          <Clock size={28} aria-hidden="true" />
           History
-          <span className="text-sm font-normal text-muted-foreground">({history.length})</span>
+          <span className="text-xl font-normal text-muted-foreground">({history.length})</span>
         </h2>
         <div className="flex gap-2">
           {history.length > 0 && (
@@ -29,10 +29,10 @@ export default function History({ history, onLoad, onDelete, onClear, onClose })
           )}
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+            className="p-2 rounded-full text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
             aria-label="Close history"
           >
-            <X size={18} />
+            <X size={24} />
           </button>
         </div>
       </div>
@@ -47,7 +47,7 @@ export default function History({ history, onLoad, onDelete, onClear, onClose })
             onChange={e => setQuery(e.target.value)}
             placeholder="Search decks…"
             aria-label="Search history"
-            className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-input bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary placeholder:text-muted-foreground/50"
+            className="w-full pl-12 pr-6 py-4 rounded-full border border-border bg-card text-foreground text-sm focus:outline-none focus:ring-4 focus:ring-primary/10 placeholder:text-muted-foreground/50 transition-all shadow-sm"
           />
         </div>
       )}
@@ -58,7 +58,7 @@ export default function History({ history, onLoad, onDelete, onClear, onClose })
           {query ? 'No decks match your search.' : 'No saved decks yet.'}
         </p>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6" role="list">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8" role="list">
           {filtered.map(d => (
             <div
               key={d.id}
@@ -66,18 +66,14 @@ export default function History({ history, onLoad, onDelete, onClear, onClose })
               role="button"
               tabIndex={0}
               onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && onLoad(d)}
-              className="flex flex-col rounded-xl p-4 bg-card/30 hover:opacity-90 hover:scale-[1.01] transition-all relative group focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-              style={{
-                border: "0.88px solid var(--border)",
-                backdropFilter: "saturate(180%) blur(14px)",
-              }}
+              className="flex flex-col rounded-3xl p-6 bg-card border border-border hover:shadow-lg hover:-translate-y-1 active:scale-[0.98] transition-all duration-300 relative group focus:outline-none focus-visible:ring-4 focus-visible:ring-primary/20"
             >
               {/* Image container with strict monochrome filter */}
-              <div className="relative aspect-square w-full rounded-xl overflow-hidden bg-muted">
+              <div className="relative aspect-video w-full rounded-2xl overflow-hidden bg-muted">
                 <img
                   src="https://res.cloudinary.com/ddcg0rzlo/image/upload/v1652470298/9StaF0UBJfih_df0248.gif"
                   alt="Abstract deck pattern"
-                  className="w-full h-full object-cover rounded-xl filter grayscale contrast-125 brightness-90 dark:brightness-75"
+                  className="w-full h-full object-cover rounded-2xl filter grayscale contrast-125 brightness-90 dark:brightness-75 transition-transform duration-500 group-hover:scale-105"
                   loading="lazy"
                 />
                 
@@ -87,7 +83,7 @@ export default function History({ history, onLoad, onDelete, onClear, onClose })
                     e.stopPropagation();
                     onDelete(d.id);
                   }}
-                  className="absolute top-2 right-2 p-2 rounded-lg bg-background/80 hover:bg-destructive hover:text-destructive-foreground transition-all opacity-0 group-hover:opacity-100 focus:opacity-100"
+                  className="absolute top-3 right-3 p-2 rounded-full bg-background/90 hover:bg-destructive hover:text-destructive-foreground transition-all duration-200 opacity-0 group-hover:opacity-100 focus:opacity-100 shadow-sm"
                   aria-label={`Delete deck: ${d.title}`}
                 >
                   <Trash2 size={16} />
@@ -97,7 +93,7 @@ export default function History({ history, onLoad, onDelete, onClear, onClose })
               {/* DevUI Card10 Info Section */}
               <div className="flex flex-col rounded-b-xl py-4">
                 <div className="flex justify-between gap-3">
-                  <h3 className="font-semibold text-foreground truncate flex-1" title={d.title}>
+                  <h3 className="font-bold text-lg text-foreground truncate flex-1" title={d.title}>
                     {d.title}
                   </h3>
                   <span className="font-bold text-foreground shrink-0 text-sm">Cards</span>

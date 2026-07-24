@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { BookOpen, Moon, Sun, History as HistoryIcon, Settings as SettingsIcon, ArrowLeft, Globe, Code2 } from 'lucide-react';
 
 import { useDarkMode } from './hooks/useDarkMode';
@@ -48,9 +48,27 @@ export default function App() {
 
   const [inputText, setInputText] = useState('');
   const [view, setView] = useState(VIEW.HOME);
+  const queueRef = useRef(null);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [view]);
 
   const handleGenerate = async () => {
     if (!inputText.trim()) return;
+
+    // Smooth scroll to the target ref right below the input workspace
+    setTimeout(() => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        queueRef.current?.scrollIntoView({ block: 'start' });
+      } else {
+        queueRef.current?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start',
+        });
+      }
+    }, 80);
+
     const result = await generate(inputText);
     if (result) {
       const withMeta = addDeck(result);
@@ -72,8 +90,8 @@ export default function App() {
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
       {/* ── Header ───────────────────────────────────────────────────── */}
-      <header className="w-full border-b border-border sticky top-0 bg-background/95 backdrop-blur-sm z-10">
-        <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
+      <header className="w-full sticky top-0 bg-background/90 backdrop-blur-md z-10 pt-6 pb-4">
+        <div className="max-w-[1400px] mx-auto px-8 flex items-center justify-between">
           <button
             onClick={handleBackToHome}
             className="flex items-center gap-2 font-bold text-xl text-foreground hover:opacity-70 transition-opacity"
@@ -87,10 +105,10 @@ export default function App() {
             {view === VIEW.DECK && (
               <button
                 onClick={handleBackToHome}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+                className="flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-secondary hover:scale-[1.02] active:scale-95 transition-all duration-200"
                 aria-label="New deck"
               >
-                <ArrowLeft size={15} aria-hidden="true" />
+                <ArrowLeft size={16} aria-hidden="true" />
                 New
               </button>
             )}
@@ -98,8 +116,8 @@ export default function App() {
               onClick={() => setView(v => v === VIEW.HISTORY ? VIEW.HOME : VIEW.HISTORY)}
               aria-label={`History (${history.length} decks)`}
               aria-pressed={view === VIEW.HISTORY}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm transition-colors
-                ${view === VIEW.HISTORY ? 'bg-secondary text-foreground' : 'text-muted-foreground hover:text-foreground hover:bg-secondary'}`}
+              className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium hover:scale-[1.02] active:scale-95 transition-all duration-200
+                ${view === VIEW.HISTORY ? 'bg-secondary text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground hover:bg-secondary'}`}
             >
               <HistoryIcon size={16} aria-hidden="true" />
               <span className="hidden sm:inline">History</span>
@@ -113,15 +131,15 @@ export default function App() {
               onClick={() => setView(v => v === VIEW.SETTINGS ? VIEW.HOME : VIEW.SETTINGS)}
               aria-label="Settings"
               aria-pressed={view === VIEW.SETTINGS}
-              className={`p-2 rounded-lg text-sm transition-colors
-                ${view === VIEW.SETTINGS ? 'bg-secondary text-foreground' : 'text-muted-foreground hover:text-foreground hover:bg-secondary'}`}
+              className={`p-2.5 rounded-full text-sm hover:scale-[1.02] active:scale-95 transition-all duration-200
+                ${view === VIEW.SETTINGS ? 'bg-secondary text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground hover:bg-secondary'}`}
             >
               <SettingsIcon size={16} aria-hidden="true" />
             </button>
             <button
               onClick={() => setDark(d => !d)}
               aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+              className="p-2.5 rounded-full text-muted-foreground hover:text-foreground hover:bg-secondary hover:scale-[1.02] active:scale-95 transition-all duration-200"
             >
               {dark ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
             </button>
@@ -130,7 +148,7 @@ export default function App() {
       </header>
 
       {/* ── Main Content ─────────────────────────────────────────────── */}
-      <main className="flex-1 w-full max-w-4xl mx-auto px-4 py-8 md:py-12 flex flex-col items-center gap-8">
+      <main className="flex-1 w-full max-w-[1400px] mx-auto px-8 py-8 flex flex-col items-center justify-start gap-12">
 
         {/* History view */}
         {view === VIEW.HISTORY && (
@@ -158,11 +176,13 @@ export default function App() {
               loading={loading}
               error={error}
             />
-            {loading && <LoadingState />}
-            {!loading && error && (
-              <ErrorState message={error} onRetry={handleGenerate} />
-            )}
-            {!loading && !error && <EmptyState />}
+            <div ref={queueRef} className="scroll-mt-24 w-full flex flex-col items-center gap-8">
+              {loading && <LoadingState />}
+              {!loading && error && (
+                <ErrorState message={error} onRetry={handleGenerate} />
+              )}
+              {!loading && !error && <EmptyState />}
+            </div>
           </>
         )}
 

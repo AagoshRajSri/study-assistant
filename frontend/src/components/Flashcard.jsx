@@ -13,11 +13,11 @@ export default function Flashcard({ card, isFlipped, onFlip }) {
       aria-pressed={isFlipped}
       onClick={onFlip}
       onKeyDown={handleKeyDown}
-      className="relative w-full max-w-2xl h-80 md:h-96 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-3xl"
+      className="relative w-full max-w-4xl h-[400px] md:h-[550px] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-3xl group"
       style={{ perspective: '1000px', WebkitPerspective: '1000px' }}
     >
       <div
-        className="w-full h-full shadow-xl rounded-3xl border border-border"
+        className="w-full h-full shadow-sm rounded-3xl border border-border"
         style={{
           transformStyle: 'preserve-3d',
           WebkitTransformStyle: 'preserve-3d',
@@ -27,7 +27,7 @@ export default function Flashcard({ card, isFlipped, onFlip }) {
       >
         {/* Front — Question */}
         <div
-          className="absolute inset-0 bg-card text-card-foreground rounded-3xl flex flex-col items-center justify-center p-8 md:p-12 text-center"
+          className="absolute inset-0 bg-card text-card-foreground rounded-3xl flex flex-col items-center justify-center p-12 md:p-24 text-center border border-border group-hover:border-border/80 transition-colors"
           style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}
         >
           <span className="absolute top-5 left-6 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
@@ -38,7 +38,7 @@ export default function Flashcard({ card, isFlipped, onFlip }) {
               {card.difficulty}
             </span>
           )}
-          <p className="text-xl md:text-2xl font-medium leading-snug">{card.question}</p>
+          <p className="text-3xl md:text-5xl font-bold leading-tight tracking-tight text-foreground">{card.question}</p>
           <span className="absolute bottom-5 text-xs text-muted-foreground/60 animate-pulse select-none">
             Click or press Space to reveal
           </span>
@@ -46,7 +46,7 @@ export default function Flashcard({ card, isFlipped, onFlip }) {
 
         {/* Back — Answer */}
         <div
-          className="absolute inset-0 bg-primary text-primary-foreground rounded-3xl flex flex-col items-center justify-center p-8 md:p-12 text-center"
+          className="absolute inset-0 bg-primary text-primary-foreground rounded-3xl flex flex-col items-center justify-center p-12 md:p-16 text-center border-2 border-primary"
           style={{
             backfaceVisibility: 'hidden',
             WebkitBackfaceVisibility: 'hidden',
@@ -56,7 +56,7 @@ export default function Flashcard({ card, isFlipped, onFlip }) {
           <span className="absolute top-5 left-6 text-xs font-semibold uppercase tracking-widest text-primary-foreground/60">
             Answer
           </span>
-          <p className="text-xl md:text-2xl font-medium leading-relaxed">{card.answer}</p>
+          <p className="text-2xl md:text-4xl font-semibold leading-relaxed tracking-tight">{card.answer}</p>
         </div>
       </div>
     </div>

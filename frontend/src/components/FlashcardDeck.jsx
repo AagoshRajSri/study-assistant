@@ -84,12 +84,12 @@ export default function FlashcardDeck({ deck }) {
 
   if (finished) {
     return (
-      <div className="w-full max-w-2xl bg-card border border-border p-10 rounded-3xl shadow-xl flex flex-col items-center gap-6 text-center">
+      <div className="w-full max-w-4xl bg-card border border-border p-16 md:p-20 rounded-3xl shadow-sm flex flex-col items-center gap-8 text-center">
         <div className="w-16 h-16 rounded-full border-2 border-border flex items-center justify-center">
           <Trophy size={28} className="text-foreground" />
         </div>
         <div>
-          <h2 className="text-2xl font-bold text-foreground mb-1">Deck Complete</h2>
+          <h2 className="text-4xl font-bold text-foreground mb-2">Deck Complete</h2>
           <p className="text-muted-foreground">You reviewed {cards.length} cards.</p>
         </div>
         <div className="grid grid-cols-2 gap-4 w-full text-sm">
@@ -106,7 +106,7 @@ export default function FlashcardDeck({ deck }) {
           {hardIds.size > 0 && (
             <button
               onClick={retryHard}
-              className="w-full py-3 bg-primary text-primary-foreground rounded-xl font-medium hover:opacity-90 transition-opacity flex items-center justify-center gap-2"
+              className="w-full py-4 bg-primary text-primary-foreground rounded-full font-bold hover:scale-[1.02] hover:shadow-md active:scale-95 transition-all duration-200 flex items-center justify-center gap-2"
             >
               <RotateCcw size={16} />
               Retry {hardIds.size} Hard Card{hardIds.size !== 1 ? 's' : ''}
@@ -114,7 +114,7 @@ export default function FlashcardDeck({ deck }) {
           )}
           <button
             onClick={restart}
-            className="w-full py-3 border border-border bg-card text-foreground rounded-xl font-medium hover:bg-secondary transition-colors flex items-center justify-center gap-2"
+            className="w-full py-4 border border-border bg-card text-foreground rounded-full font-bold hover:bg-secondary hover:scale-[1.02] active:scale-95 transition-all duration-200 flex items-center justify-center gap-2"
           >
             <RotateCcw size={16} />
             Restart All
@@ -131,18 +131,18 @@ export default function FlashcardDeck({ deck }) {
   return (
     <div className="w-full flex flex-col items-center gap-6" aria-label="Flashcard deck">
       {/* Title + Progress */}
-      <div className="text-center w-full max-w-2xl">
-        <h2 className="text-xl font-bold text-foreground mb-3">{deck.title}</h2>
+      <div className="text-center w-full max-w-4xl">
+        <h2 className="text-3xl font-bold text-foreground mb-5">{deck.title}</h2>
         <div
           role="progressbar"
           aria-valuenow={index + 1}
           aria-valuemin={1}
           aria-valuemax={cards.length}
           aria-label={`Card ${index + 1} of ${cards.length}`}
-          className="w-full bg-secondary rounded-full h-1.5 mb-2 overflow-hidden"
+          className="w-full bg-secondary rounded-full h-2 mb-2 overflow-hidden"
         >
           <div
-            className="bg-primary h-1.5 rounded-full transition-all duration-300"
+            className="bg-primary h-2 rounded-full transition-all duration-300"
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -158,20 +158,20 @@ export default function FlashcardDeck({ deck }) {
       />
 
       {/* Controls */}
-      <div className="w-full max-w-2xl flex flex-col sm:flex-row justify-between items-center gap-4">
+      <div className="w-full max-w-4xl flex flex-col sm:flex-row justify-between items-center gap-6 mt-4">
         <div className="flex gap-2">
           <button
             onClick={goPrev}
             disabled={index === 0}
             aria-label="Previous card"
-            className="p-3 rounded-full border border-border bg-secondary text-foreground disabled:opacity-30 hover:opacity-80 transition-opacity"
+            className="p-4 rounded-full border border-border bg-card text-foreground disabled:opacity-30 hover:bg-secondary hover:scale-[1.05] active:scale-95 transition-all duration-200 shadow-sm"
           >
             <ChevronLeft size={22} aria-hidden="true" />
           </button>
           <button
             onClick={goNext}
             aria-label={index === cards.length - 1 ? 'Finish deck' : 'Next card'}
-            className="p-3 rounded-full border border-border bg-secondary text-foreground hover:opacity-80 transition-opacity"
+            className="p-4 rounded-full border border-border bg-card text-foreground hover:bg-secondary hover:scale-[1.05] active:scale-95 transition-all duration-200 shadow-sm"
           >
             <ChevronRight size={22} aria-hidden="true" />
           </button>
@@ -182,8 +182,8 @@ export default function FlashcardDeck({ deck }) {
             onClick={markHard}
             aria-label="Mark card as hard"
             aria-pressed={isHard}
-            className={`flex-1 sm:flex-none px-5 py-2.5 rounded-xl border font-medium transition-colors flex items-center justify-center gap-2 text-sm
-              ${isHard ? 'bg-foreground text-background border-foreground' : 'bg-secondary text-foreground border-border hover:bg-muted'}`}
+            className={`flex-1 sm:flex-none px-8 py-3 rounded-full border font-bold hover:scale-[1.02] active:scale-95 transition-all duration-200 flex items-center justify-center gap-2
+              ${isHard ? 'bg-foreground text-background border-foreground shadow-sm' : 'bg-card text-foreground border-border hover:bg-secondary shadow-sm'}`}
           >
             <X size={16} aria-hidden="true" />
             Hard
@@ -192,8 +192,8 @@ export default function FlashcardDeck({ deck }) {
             onClick={markDone}
             aria-label="Mark card as learned"
             aria-pressed={isDone}
-            className={`flex-1 sm:flex-none px-5 py-2.5 rounded-xl font-medium transition-opacity flex items-center justify-center gap-2 text-sm
-              ${isDone ? 'bg-foreground text-background' : 'bg-primary text-primary-foreground hover:opacity-90'}`}
+            className={`flex-1 sm:flex-none px-8 py-3 rounded-full font-bold hover:scale-[1.02] active:scale-95 transition-all duration-200 flex items-center justify-center gap-2 shadow-sm
+              ${isDone ? 'bg-foreground text-background' : 'bg-primary text-primary-foreground hover:shadow-md'}`}
           >
             <Check size={16} aria-hidden="true" />
             Got it

@@ -20,18 +20,20 @@ export default function LoadingState() {
 
   return (
     <div
-      className="flex flex-col items-center justify-center py-20 gap-6"
+      className="flex flex-col items-center justify-center p-16 gap-8 bg-card border border-border rounded-3xl shadow-sm w-full max-w-xl text-center"
       role="status"
       aria-live="polite"
       aria-label="Generating flashcards"
     >
-      <div className="w-16 h-16 rounded-full border-2 border-border flex items-center justify-center">
-        <Loader2 size={28} className="animate-spin text-primary" aria-hidden="true" />
+      <div className="w-20 h-20 rounded-full border-2 border-border bg-secondary flex items-center justify-center shadow-inner">
+        <Loader2 size={36} className="animate-spin text-primary" aria-hidden="true" />
       </div>
-      <p className="text-base text-muted-foreground font-medium transition-all duration-700">
-        {MESSAGES[step]}
-      </p>
-      <p className="text-xs text-muted-foreground/50">This may take a few moments</p>
+      <div>
+        <p className="text-xl font-bold text-foreground transition-all duration-700">
+          {MESSAGES[step]}
+        </p>
+        <p className="text-sm text-muted-foreground mt-2">This may take a few moments</p>
+      </div>
     </div>
   );
 }
