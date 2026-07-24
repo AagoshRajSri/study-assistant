@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-background: var(--bg-main);
+  --color-foreground: var(--fg-main);
+  --color-card: var(--bg-card);
+  --color-card-foreground: var(--fg-card);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-fg);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-fg);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-fg);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-fg);
+}
+
+/* Light Theme (Strict White & Black) */
+:root {
+  --bg-main: #ffffff;
+  --fg-main: #000000;
+  --bg-card: #ffffff;
+  --fg-card: #000000;
+  --primary: #000000;
+  --primary-fg: #ffffff;
+  --secondary: #f4f4f5;
+  --secondary-fg: #000000;
+  --muted: #f4f4f5;
+  --muted-fg: #52525b;
+  --border: #e4e4e7;
+  --input: #000000;
+  --destructive: #000000;
+  --destructive-fg: #ffffff;
+}
+
+/* Dark Theme (Strict Black & White) */
+.dark {
+  --bg-main: #000000;
+  --fg-main: #ffffff;
+  --bg-card: #000000;
+  --fg-card: #ffffff;
+  --primary: #ffffff;
+  --primary-fg: #000000;
+  --secondary: #18181b;
+  --secondary-fg: #ffffff;
+  --muted: #18181b;
+  --muted-fg: #a1a1aa;
+  --border: #27272a;
+  --input: #ffffff;
+  --destructive: #ffffff;
+  --destructive-fg: #000000;
+}
+
+body {
+  background-color: var(--bg-main);
+  color: var(--fg-main);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.perspective-1000 {
+  perspective: 1000px;
+}
+.transform-style-3d {
+  transform-style: preserve-3d;
+}
+.backface-hidden {
+  backface-visibility: hidden;
+}
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
