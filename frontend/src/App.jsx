@@ -1,148 +1,157 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Moon, Sun, Loader2, BookOpen, AlertCircle } from 'lucide-react';
+import React, { useState } from 'react';
+import { BookOpen, Moon, Sun, History as HistoryIcon, Settings as SettingsIcon, ArrowLeft } from 'lucide-react';
+
+import { useDarkMode } from './hooks/useDarkMode';
+import { useHistory } from './hooks/useHistory';
+import { useFlashcards } from './hooks/useFlashcards';
+
+import Input from './components/Input';
+import LoadingState from './components/LoadingState';
+import ErrorState from './components/ErrorState';
+import EmptyState from './components/EmptyState';
 import FlashcardDeck from './components/FlashcardDeck';
+import History from './components/History';
+import Settings from './components/Settings';
 
-function App() {
+// View states
+const VIEW = { HOME: 'home', DECK: 'deck', HISTORY: 'history', SETTINGS: 'settings' };
+
+export default function App() {
+  const [dark, setDark] = useDarkMode();
+  const { history, addDeck, deleteDeck, clearAll } = useHistory();
+  const { deck, loading, error, generate, reset, setDeck } = useFlashcards();
+
   const [inputText, setInputText] = useState('');
-  const [deck, setDeck] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
-  const [darkMode, setDarkMode] = useState(false);
-  const abortControllerRef = useRef(null);
-
-  useEffect(() => {
-    // Check system preference
-    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-      setDarkMode(true);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (darkMode) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-  }, [darkMode]);
+  const [view, setView] = useState(VIEW.HOME);
 
   const handleGenerate = async () => {
-    if (!inputText.trim()) {
-      setError('Please enter some notes or a topic first.');
-      return;
-    }
-
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort();
-    }
-    const abortController = new AbortController();
-    abortControllerRef.current = abortController;
-
-    setLoading(true);
-    setError(null);
-    setDeck(null);
-
-    try {
-      const response = await fetch('http://localhost:5000/generate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: inputText }),
-        signal: abortController.signal
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Failed to generate flashcards.');
-      }
-
-      if (data.error) {
-        throw new Error(data.error);
-      }
-
-      setDeck(data);
-    } catch (err) {
-      if (err.name === 'AbortError') {
-        console.log('Fetch aborted');
-      } else {
-        setError(err.message || 'An unexpected error occurred. Please try again.');
-      }
-    } finally {
-      if (abortControllerRef.current === abortController) {
-        setLoading(false);
-      }
+    if (!inputText.trim()) return;
+    const result = await generate(inputText);
+    if (result) {
+      const withMeta = addDeck(result);
+      setDeck(withMeta);
+      setView(VIEW.DECK);
     }
   };
 
-  return (
-    <div className="min-h-screen p-4 md:p-8 flex flex-col items-center">
-      <div className="w-full max-w-4xl flex justify-between items-center mb-8">
-        <h1 className="text-3xl md:text-4xl font-bold flex items-center gap-2 text-primary">
-          <BookOpen size={36} />
-          Study Assistant
-        </h1>
-        <button
-          onClick={() => setDarkMode(!darkMode)}
-          className="p-2 rounded-full hover:bg-secondary transition-colors"
-          aria-label="Toggle Dark Mode"
-        >
-          {darkMode ? <Sun size={24} /> : <Moon size={24} />}
-        </button>
-      </div>
+  const handleLoadFromHistory = (d) => {
+    setDeck(d);
+    setView(VIEW.DECK);
+  };
 
-      {!deck ? (
-        <div className="w-full max-w-3xl flex flex-col gap-6 bg-card p-6 md:p-8 rounded-3xl shadow-xl border border-border">
-          <div className="flex flex-col gap-2">
-            <label htmlFor="notes" className="text-lg font-semibold text-card-foreground">
-              What do you want to learn today?
-            </label>
-            <p className="text-sm text-muted-foreground">
-              Paste your notes, a topic, or textbook content, and we'll generate an interactive flashcard deck for you.
-            </p>
-          </div>
-          <textarea
-            id="notes"
-            value={inputText}
-            onChange={(e) => setInputText(e.target.value)}
-            placeholder="e.g. Mitochondria is the powerhouse of the cell..."
-            className="w-full h-48 md:h-64 p-4 rounded-xl border border-input bg-background resize-none focus:outline-none focus:ring-2 focus:ring-primary text-foreground"
-          />
-          {error && (
-            <div className="bg-destructive/10 text-destructive p-4 rounded-xl flex items-center gap-3">
-              <AlertCircle size={20} />
-              <p>{error}</p>
-            </div>
-          )}
+  const handleBackToHome = () => {
+    reset();
+    setView(VIEW.HOME);
+  };
+
+  return (
+    <div className="min-h-screen bg-background text-foreground flex flex-col">
+      {/* ── Header ───────────────────────────────────────────────────── */}
+      <header className="w-full border-b border-border sticky top-0 bg-background/95 backdrop-blur-sm z-10">
+        <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
           <button
-            onClick={handleGenerate}
-            disabled={loading}
-            className="w-full py-4 rounded-xl bg-primary text-primary-foreground font-semibold text-lg hover:bg-primary/90 transition-all disabled:opacity-70 flex justify-center items-center gap-2 shadow-lg hover:shadow-primary/25"
+            onClick={handleBackToHome}
+            className="flex items-center gap-2 font-bold text-xl text-foreground hover:opacity-70 transition-opacity"
+            aria-label="Study Assistant — go to home"
           >
-            {loading ? (
-              <>
-                <Loader2 className="animate-spin" size={24} />
-                Generating...
-              </>
-            ) : (
-              'Generate Flashcards'
+            <BookOpen size={26} aria-hidden="true" />
+            <span>Study Assistant</span>
+          </button>
+
+          <nav className="flex items-center gap-1" aria-label="Main navigation">
+            {view === VIEW.DECK && (
+              <button
+                onClick={handleBackToHome}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+                aria-label="New deck"
+              >
+                <ArrowLeft size={15} aria-hidden="true" />
+                New
+              </button>
             )}
-          </button>
+            <button
+              onClick={() => setView(v => v === VIEW.HISTORY ? VIEW.HOME : VIEW.HISTORY)}
+              aria-label={`History (${history.length} decks)`}
+              aria-pressed={view === VIEW.HISTORY}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm transition-colors
+                ${view === VIEW.HISTORY ? 'bg-secondary text-foreground' : 'text-muted-foreground hover:text-foreground hover:bg-secondary'}`}
+            >
+              <HistoryIcon size={16} aria-hidden="true" />
+              <span className="hidden sm:inline">History</span>
+              {history.length > 0 && (
+                <span className="bg-primary text-primary-foreground text-xs px-1.5 py-0.5 rounded-full font-bold leading-none">
+                  {history.length}
+                </span>
+              )}
+            </button>
+            <button
+              onClick={() => setView(v => v === VIEW.SETTINGS ? VIEW.HOME : VIEW.SETTINGS)}
+              aria-label="Settings"
+              aria-pressed={view === VIEW.SETTINGS}
+              className={`p-2 rounded-lg text-sm transition-colors
+                ${view === VIEW.SETTINGS ? 'bg-secondary text-foreground' : 'text-muted-foreground hover:text-foreground hover:bg-secondary'}`}
+            >
+              <SettingsIcon size={16} aria-hidden="true" />
+            </button>
+            <button
+              onClick={() => setDark(d => !d)}
+              aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+              className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+            >
+              {dark ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
+            </button>
+          </nav>
         </div>
-      ) : (
-        <div className="w-full flex flex-col items-center">
-          <button
-            onClick={() => {
-              setDeck(null);
-              setInputText('');
-            }}
-            className="mb-6 px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors self-start ml-auto md:mr-auto md:ml-0"
-          >
-            &larr; Create New Deck
-          </button>
+      </header>
+
+      {/* ── Main Content ─────────────────────────────────────────────── */}
+      <main className="flex-1 w-full max-w-4xl mx-auto px-4 py-8 md:py-12 flex flex-col items-center gap-8">
+
+        {/* History view */}
+        {view === VIEW.HISTORY && (
+          <History
+            history={history}
+            onLoad={handleLoadFromHistory}
+            onDelete={deleteDeck}
+            onClear={clearAll}
+            onClose={() => setView(VIEW.HOME)}
+          />
+        )}
+
+        {/* Settings view */}
+        {view === VIEW.SETTINGS && (
+          <Settings onClose={() => setView(VIEW.HOME)} />
+        )}
+
+        {/* Home view */}
+        {view === VIEW.HOME && (
+          <>
+            <Input
+              value={inputText}
+              onChange={setInputText}
+              onGenerate={handleGenerate}
+              loading={loading}
+              error={error}
+            />
+            {loading && <LoadingState />}
+            {!loading && error && (
+              <ErrorState message={error} onRetry={handleGenerate} />
+            )}
+            {!loading && !error && <EmptyState />}
+          </>
+        )}
+
+        {/* Deck view */}
+        {view === VIEW.DECK && deck && (
           <FlashcardDeck deck={deck} />
-        </div>
-      )}
+        )}
+
+      </main>
+
+      {/* ── Footer ───────────────────────────────────────────────────── */}
+      <footer className="border-t border-border py-4 text-center text-xs text-muted-foreground/60">
+        Study Assistant · AI-powered flashcards · Built with React + Node.js
+      </footer>
     </div>
   );
 }
-
-export default App;

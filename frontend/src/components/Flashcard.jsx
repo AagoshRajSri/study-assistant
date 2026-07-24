@@ -1,52 +1,64 @@
-import React, { useEffect } from 'react';
-import clsx from 'clsx';
+import React from 'react';
 
-function Flashcard({ card, isFlipped, setIsFlipped }) {
-  useEffect(() => {
-    setIsFlipped(false);
-  }, [card, setIsFlipped]);
+export default function Flashcard({ card, isFlipped, onFlip }) {
+  const handleKeyDown = (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onFlip(); }
+  };
 
   return (
-    <div 
-      className="relative w-full max-w-2xl h-80 md:h-96 cursor-pointer perspective-1000 group"
-      onClick={() => setIsFlipped(!isFlipped)}
+    <div
+      role="button"
+      tabIndex={0}
+      aria-label={isFlipped ? `Answer: ${card.answer}` : `Question: ${card.question}. Press Space or Enter to reveal answer.`}
+      aria-pressed={isFlipped}
+      onClick={onFlip}
+      onKeyDown={handleKeyDown}
+      className="relative w-full max-w-2xl h-80 md:h-96 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-3xl"
+      style={{ perspective: '1000px', WebkitPerspective: '1000px' }}
     >
-      <div 
-        className={clsx(
-          "w-full h-full duration-500 transform-style-3d shadow-xl rounded-3xl transition-transform border border-border",
-          isFlipped ? "rotate-y-180" : ""
-        )}
+      <div
+        className="w-full h-full shadow-xl rounded-3xl border border-border"
+        style={{
+          transformStyle: 'preserve-3d',
+          WebkitTransformStyle: 'preserve-3d',
+          transition: 'transform 0.5s ease',
+          transform: isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
+        }}
       >
-        {/* Front */}
-        <div className="absolute inset-0 backface-hidden bg-card text-card-foreground rounded-3xl flex flex-col items-center justify-center p-8 md:p-12 text-center group-hover:shadow-2xl transition-shadow">
-          <div className="absolute top-6 left-6 text-sm font-semibold text-muted-foreground uppercase tracking-wider">
+        {/* Front — Question */}
+        <div
+          className="absolute inset-0 bg-card text-card-foreground rounded-3xl flex flex-col items-center justify-center p-8 md:p-12 text-center"
+          style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}
+        >
+          <span className="absolute top-5 left-6 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
             Question
-          </div>
+          </span>
           {card.difficulty && (
-            <div className="absolute top-6 right-6 text-xs font-bold px-3 py-1 rounded-full border border-foreground/20 text-foreground uppercase">
+            <span className="absolute top-5 right-6 text-xs font-medium px-2.5 py-1 rounded-full border border-border uppercase text-muted-foreground">
               {card.difficulty}
-            </div>
+            </span>
           )}
-          <h2 className="text-2xl md:text-3xl font-medium leading-tight">
-            {card.question}
-          </h2>
-          <div className="absolute bottom-6 text-sm text-muted-foreground animate-pulse">
-            Click to reveal answer
-          </div>
+          <p className="text-xl md:text-2xl font-medium leading-snug">{card.question}</p>
+          <span className="absolute bottom-5 text-xs text-muted-foreground/60 animate-pulse select-none">
+            Click or press Space to reveal
+          </span>
         </div>
 
-        {/* Back */}
-        <div className="absolute inset-0 backface-hidden rotate-y-180 bg-primary text-primary-foreground rounded-3xl flex flex-col items-center justify-center p-8 md:p-12 text-center group-hover:shadow-2xl transition-shadow">
-           <div className="absolute top-6 left-6 text-sm font-semibold text-primary-foreground/70 uppercase tracking-wider">
+        {/* Back — Answer */}
+        <div
+          className="absolute inset-0 bg-primary text-primary-foreground rounded-3xl flex flex-col items-center justify-center p-8 md:p-12 text-center"
+          style={{
+            backfaceVisibility: 'hidden',
+            WebkitBackfaceVisibility: 'hidden',
+            transform: 'rotateY(180deg)',
+          }}
+        >
+          <span className="absolute top-5 left-6 text-xs font-semibold uppercase tracking-widest text-primary-foreground/60">
             Answer
-          </div>
-          <p className="text-xl md:text-2xl font-medium leading-relaxed">
-            {card.answer}
-          </p>
+          </span>
+          <p className="text-xl md:text-2xl font-medium leading-relaxed">{card.answer}</p>
         </div>
       </div>
     </div>
   );
 }
-
-export default Flashcard;

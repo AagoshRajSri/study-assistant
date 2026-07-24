@@ -1,67 +1,163 @@
-# Study Assistant - AI Flashcard Generator
+# Study Assistant AI
 
-A full-stack React and Node.js application that leverages AI to automatically generate interactive flashcards from user notes or topics. Built for the Frontend Internship Assignment.
+An AI-powered flashcard generator that converts notes or topics into interactive study decks. Built for the Frontend Internship Assignment.
 
-## Features
-- **AI-Powered Flashcards**: Uses **Hugging Face API** (`Qwen/Qwen2.5-72B-Instruct`) with automatic fallback to **Local Ollama** (`qwen2.5:7b`) to generate structured JSON flashcards from any notes instantly.
-- **Interactive Deck**: Flip animations, previous/next navigation, progress tracking.
-- **Spaced Repetition Light**: Mark cards as "Hard" or "Got it", and retry difficult cards at the end of the deck.
-- **Robust Failure Handling**:
-  - Handles malformed AI JSON.
-  - Aborts previous requests if the user clicks generate again.
-  - Graceful error UI for timeouts, invalid schema, and insufficient information.
-- **Monochrome UI**: Clean black & white design with 3D flip animation and responsive layout.
-- **Dark Mode**: High contrast black & white theme toggle.
+## Overview
+
+The user pastes study notes or a topic. The backend sends the text to an LLM, parses the structured JSON response, validates it with Zod, and returns clean flashcard data. The React frontend renders an interactive deck — never displaying raw AI output.
+
+## Architecture
+
+```
+User Input
+  ↓
+React (AbortController + request ID guard)
+  ↓
+POST /generate
+  ↓
+Express v5 Backend
+  ↓
+AI Fallback Pipeline:
+  1. Ollama (local, qwen2.5:7b)
+  2. Groq (cloud, llama-3.3-70b-versatile)
+  3. HuggingFace (cloud, Qwen2.5-72B)
+  ↓
+extractJSON() → JSON.parse() → Zod validation
+  ↓
+Normalized flashcard payload
+  ↓
+React UI — FlashcardDeck component
+```
 
 ## Tech Stack
-- **Frontend**: React (Vite), TailwindCSS v4, Lucide React icons.
-- **Backend**: Node.js, Express, Zod (for strict JSON schema validation), CORS.
-- **AI**: Hugging Face Inference API (`Qwen/Qwen2.5-72B-Instruct`) with fallback to local Ollama (`qwen2.5:7b`).
 
-## Configuration
-The Hugging Face Access Token is configured in `backend/.env`:
+| Layer | Technology |
+|---|---|
+| Frontend | React 18, Vite, Tailwind CSS v4, Lucide React |
+| Backend | Node.js, Express v5, Zod, dotenv, cors |
+| AI (primary) | Ollama — qwen2.5:7b (local) |
+| AI (fallback 1) | Groq — llama-3.3-70b-versatile |
+| AI (fallback 2) | HuggingFace — Qwen/Qwen2.5-72B-Instruct |
+
+## Setup
+
+### Prerequisites
+- Node.js v18+
+- (Optional) [Ollama](https://ollama.com) for local AI inference
+
+### 1. Clone and install
+
+```bash
+git clone https://github.com/AagoshRajSri/study-assistant
+cd study-assistant
+
+# Backend
+cd backend && npm install
+
+# Frontend
+cd ../frontend && npm install
+```
+
+### 2. Configure environment
+
+```bash
+cp backend/.env.example backend/.env
+```
+
+Edit `backend/.env`:
+
 ```env
+GROQ_API_KEY=your_groq_key_here
 HF_TOKEN=your_huggingface_token_here
 PORT=5000
+
+# Provider order (first = highest priority)
+AI_PROVIDER_ORDER=ollama,groq,huggingface
 ```
 
-If Hugging Face API fails or is unavailable, the backend automatically falls back to your local Ollama instance (`http://localhost:11434/api/generate`).
+### 3. Run Ollama (optional — local AI)
 
-## Prerequisites (Optional for Ollama Fallback)
-1. **Node.js** (v18+)
-2. (Optional) **Ollama** installed locally if you want offline/local fallback.
-   ```bash
-   ollama pull qwen2.5:7b
-   ```
+```bash
+# Install from https://ollama.com
+ollama pull qwen2.5:7b
+ollama serve   # starts on port 11434
+```
 
-## Setup & Running
+### 4. Start backend
 
-### 1. Backend
-Navigate to the backend folder:
 ```bash
 cd backend
-npm install
 npm run dev
+# → http://localhost:5000
 ```
-The backend will start on `http://localhost:5000`.
 
-### 2. Frontend
-Open a new terminal and navigate to the frontend folder:
+### 5. Start frontend
+
 ```bash
 cd frontend
-npm install
 npm run dev
+# → http://localhost:5173
 ```
-The frontend will start on `http://localhost:5173` (or similar Vite port).
 
-## Project Structure
-- `/backend`: Express API (`server.js`) handling Hugging Face API + Ollama fallback & Zod validation.
-- `/frontend`: Vite React app.
-  - `/src/App.jsx`: Main application state and data fetching.
-  - `/src/components/FlashcardDeck.jsx`: Logic for progressing through the deck and tracking difficulty.
-  - `/src/components/Flashcard.jsx`: The individual card with 3D flip animations.
+## Environment Variables
 
-## Limitations & Architecture
-- **Hugging Face API**: Cloud LLM inference using `Qwen/Qwen2.5-72B-Instruct`.
-- **Zod**: Ensures that the AI output strictly adheres to the expected `{ title, flashcards: [{id, question, answer, difficulty}] }` schema.
-- **AbortController**: Used both in the frontend to cancel pending fetches and in the backend to abort requests if the client disconnects.
+### Backend (`backend/.env`)
+
+| Variable | Required | Description |
+|---|---|---|
+| `GROQ_API_KEY` | For Groq | Get free at console.groq.com |
+| `HF_TOKEN` | For HuggingFace | Get at huggingface.co/settings/tokens |
+| `PORT` | No | Default: 5000 |
+| `AI_PROVIDER_ORDER` | No | Comma-separated. Default: `ollama,groq,huggingface` |
+| `OLLAMA_MODEL` | No | Default: `qwen2.5:7b` |
+| `GROQ_MODEL` | No | Default: `llama-3.3-70b-versatile` |
+| `HF_MODEL` | No | Default: `Qwen/Qwen2.5-72B-Instruct` |
+
+### Frontend (`frontend/.env`)
+
+| Variable | Description |
+|---|---|
+| `VITE_API_URL` | Backend URL for production. Default: `http://localhost:5000` |
+
+## Features
+
+- **Multi-provider AI**: Tries Ollama → Groq → HuggingFace automatically
+- **3D flip animation**: Click or press Space to flip cards
+- **Keyboard navigation**: ← → navigate, D = Hard, G = Got it
+- **Difficulty tracking**: Mark cards Hard or Got It, retry hard cards
+- **Deck history**: Saved to localStorage, searchable, deletable
+- **Dark mode**: System preference detected, persisted
+- **Abort handling**: Cancels stale requests on re-submit
+- **Zod validation**: Every AI response is schema-validated
+
+## Deployment
+
+### Frontend → Vercel
+
+1. Import repo on [vercel.com](https://vercel.com)
+2. Set Root Directory: `frontend`
+3. Add environment variable: `VITE_API_URL=https://your-backend.onrender.com`
+
+### Backend → Render
+
+1. New Web Service on [render.com](https://render.com)
+2. Root Directory: `backend`, Build: `npm install`, Start: `node server.js`
+3. Add environment variables: `GROQ_API_KEY`, `HF_TOKEN`, `AI_PROVIDER_ORDER`
+
+## AI Usage Disclosure
+
+This project uses LLMs (Ollama/Groq/HuggingFace) to generate structured JSON flashcards from user-provided text. The AI output is never displayed directly — it is always parsed, validated via Zod, and rendered as UI components.
+
+## Known Limitations
+
+- Ollama requires a machine with at least 8GB RAM for qwen2.5:7b
+- Free Render tier spins down after inactivity (~30s cold start)
+- HuggingFace free tokens require "Inference Providers" permission enabled
+
+## Future Improvements
+
+- Quiz mode with answer reveal and scoring
+- Streaming AI responses for faster perceived speed
+- Export deck to PDF/Anki format
+- Spaced repetition scheduling (SM-2 algorithm)
+- Multi-deck comparison view
