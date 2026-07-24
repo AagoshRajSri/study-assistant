@@ -12,10 +12,10 @@ export default function History({ history, onLoad, onDelete, onClear, onClose })
     <div className="w-full max-w-6xl" role="region" aria-label="Deck history">
       {/* Header */}
       <div className="flex items-center justify-between mb-10">
-        <h2 className="text-3xl font-bold text-foreground flex items-center gap-3">
-          <Clock size={28} aria-hidden="true" />
+        <h2 className="text-2xl font-bold text-foreground flex items-center gap-2.5">
+          <Clock size={22} aria-hidden="true" />
           History
-          <span className="text-xl font-normal text-muted-foreground">({history.length})</span>
+          <span className="text-base font-normal text-muted-foreground">({history.length})</span>
         </h2>
         <div className="flex gap-2">
           {history.length > 0 && (
@@ -69,7 +69,7 @@ export default function History({ history, onLoad, onDelete, onClear, onClose })
               className="flex flex-col rounded-3xl p-6 bg-card border border-border hover:shadow-lg hover:-translate-y-1 active:scale-[0.98] transition-all duration-300 relative group focus:outline-none focus-visible:ring-4 focus-visible:ring-primary/20"
             >
               {/* Image container with strict monochrome filter */}
-              <div className="relative aspect-video w-full rounded-2xl overflow-hidden bg-muted">
+              <div className="relative aspect-square w-full rounded-2xl overflow-hidden bg-muted">
                 <img
                   src="https://res.cloudinary.com/ddcg0rzlo/image/upload/v1652470298/9StaF0UBJfih_df0248.gif"
                   alt="Abstract deck pattern"
