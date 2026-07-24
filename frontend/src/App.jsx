@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BookOpen, Moon, Sun, History as HistoryIcon, Settings as SettingsIcon, ArrowLeft } from 'lucide-react';
+import { BookOpen, Moon, Sun, History as HistoryIcon, Settings as SettingsIcon, ArrowLeft, Globe, Code2 } from 'lucide-react';
 
 import { useDarkMode } from './hooks/useDarkMode';
 import { useHistory } from './hooks/useHistory';
@@ -12,9 +12,34 @@ import EmptyState from './components/EmptyState';
 import FlashcardDeck from './components/FlashcardDeck';
 import History from './components/History';
 import Settings from './components/Settings';
+import LogoLoop from './components/LogoLoop';
 
 // View states
 const VIEW = { HOME: 'home', DECK: 'deck', HISTORY: 'history', SETTINGS: 'settings' };
+
+// SVG icons for brand logos (prevents Lucide brand export issues)
+const GithubIcon = () => (
+  <svg className="w-4 h-4 shrink-0 fill-current" viewBox="0 0 24 24">
+    <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+  </svg>
+);
+
+const LinkedinIcon = () => (
+  <svg className="w-4 h-4 shrink-0 fill-current" viewBox="0 0 24 24">
+    <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.762-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
+  </svg>
+);
+
+const footerItems = [
+  { node: <span className="flex items-center gap-1.5 font-semibold"><GithubIcon /> GitHub</span>, href: "https://github.com/AagoshRajSri" },
+  { node: <span className="text-muted-foreground text-sm font-medium">Tech stack meticulously curated to impress engineering managers</span> },
+  { node: <span className="flex items-center gap-1.5 font-semibold"><LinkedinIcon /> LinkedIn</span>, href: "https://www.linkedin.com/in/aagoshrajsrivastava/" },
+  { node: <span className="text-muted-foreground text-sm font-medium">Powered by excessive coffee and a passion for clean code</span> },
+  { node: <span className="flex items-center gap-1.5 font-semibold"><Globe size={16}/> Portfolio</span>, href: "https://aagosh-os.vercel.app" },
+  { node: <span className="text-muted-foreground text-sm font-medium">No LLMs were harmed during the generation of these flashcards</span> },
+  { node: <span className="flex items-center gap-1.5 font-semibold"><Code2 size={16}/> LeetCode</span>, href: "https://leetcode.com/u/AagoshRaj/" },
+  { node: <span className="text-muted-foreground text-sm font-medium">100% locally sourced, artisanal React components</span> },
+];
 
 export default function App() {
   const [dark, setDark] = useDarkMode();
@@ -149,8 +174,19 @@ export default function App() {
       </main>
 
       {/* ── Footer ───────────────────────────────────────────────────── */}
-      <footer className="border-t border-border py-4 text-center text-xs text-muted-foreground/60">
-        Study Assistant · AI-powered flashcards · Built with React + Node.js
+      <footer className="border-t border-border bg-background overflow-hidden relative">
+        <LogoLoop
+          logos={footerItems}
+          speed={40}
+          direction="left"
+          logoHeight={24}
+          gap={40}
+          hoverSpeed={10}
+          scaleOnHover={true}
+          fadeOut={true}
+          fadeOutColor="var(--bg-main)"
+          ariaLabel="Footer social links and witty messages"
+        />
       </footer>
     </div>
   );
